@@ -37,6 +37,10 @@ class Settings:
     state_poll_interval: float = 1.0
     display_baudrate: int = 24_000_000
     display_rotation: int = 90
+    screensaver_enabled: bool = True
+    screensaver_timeout: float = 60.0
+    screensaver_fps: int = 8
+    backlight_timeout: float = 300.0
     runtime_dir: Path = DEFAULT_RUNTIME_DIR
 
     @property
@@ -62,6 +66,12 @@ class Settings:
             raise ValueError("DISPLAY_ROTATION must be 0, 90, 180, or 270")
         if self.fallback_timeout < 5:
             raise ValueError("FALLBACK_TIMEOUT must be at least 5 seconds")
+        if self.screensaver_timeout < 1:
+            raise ValueError("SCREENSAVER_TIMEOUT must be at least 1 second")
+        if not 1 <= self.screensaver_fps <= 12:
+            raise ValueError("SCREENSAVER_FPS must be between 1 and 12")
+        if self.backlight_timeout < self.screensaver_timeout:
+            raise ValueError("BACKLIGHT_TIMEOUT cannot be shorter than SCREENSAVER_TIMEOUT")
 
 
 def load_settings(path: Path = DEFAULT_CONFIG_PATH) -> Settings:
@@ -77,6 +87,10 @@ def load_settings(path: Path = DEFAULT_CONFIG_PATH) -> Settings:
         state_poll_interval=float(values.get("STATE_POLL_INTERVAL", "1.0")),
         display_baudrate=int(values.get("DISPLAY_BAUDRATE", "24000000")),
         display_rotation=int(values.get("DISPLAY_ROTATION", "90")),
+        screensaver_enabled=_parse_bool(values.get("SCREENSAVER_ENABLED", "true")),
+        screensaver_timeout=float(values.get("SCREENSAVER_TIMEOUT", "60")),
+        screensaver_fps=int(values.get("SCREENSAVER_FPS", "8")),
+        backlight_timeout=float(values.get("BACKLIGHT_TIMEOUT", "300")),
     )
     settings.validate()
     return settings
