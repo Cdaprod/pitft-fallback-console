@@ -9,6 +9,8 @@ you a deterministic SSH path while away from home.
 
 - Displays IP, CPU load, memory, disk, and temperature.
 - Uses GPIO23/GPIO24 with active-low debounce.
+- Runs a three-color waveform screensaver after inactivity.
+- Provides direct USB Ethernet SSH at `10.55.0.1` and host-link diagnostics.
 - Automatically tries saved NetworkManager Wi-Fi profiles at boot.
 - Starts a WPA2 fallback AP after a configurable timeout.
 - Shows an iPhone-compatible Wi-Fi QR code and connection progress.
@@ -112,12 +114,21 @@ and an extracted or cloned project directory. See
 
 | Gesture | Action |
 | --- | --- |
-| Upper button | Cycle System and Network pages |
-| Lower short press | Backlight off; either button wakes it |
-| Lower hold for 2 seconds | Stop fallback AP and retry saved Wi-Fi |
+| GPIO23 / upper | Cycle System, Network, and USB Host pages |
+| GPIO24 tap while online | Show the current SSH address |
+| GPIO24 tap while disconnected | Start the fallback AP immediately |
+| GPIO24 tap while AP active | Toggle QR and readable credentials |
+| GPIO24 hold while AP active | Stop the AP and retry saved Wi-Fi |
+| GPIO24 hold otherwise | Start the waveform screensaver |
+| Either button while idle/off | Wake only |
 | Hold both for 3 seconds | Request a clean system shutdown |
 
 The Network page opens automatically when fallback AP mode starts.
+
+## USB direct management
+
+Run `make usb-gadget`, reboot, and connect the Zero W **USB** data port. SSH to
+`cdaprod@10.55.0.1`. See [`docs/USB_GADGET.md`](docs/USB_GADGET.md).
 
 ## Away-from-home recovery
 

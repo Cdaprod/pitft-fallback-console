@@ -68,6 +68,8 @@ else
   echo "Preserving existing $CONFIG_PATH"
 fi
 
+"$REPO_ROOT/scripts/configure-usb-gadget.sh"
+
 render_unit() {
   local source="$1"
   local destination="$2"
@@ -95,3 +97,6 @@ echo "PiTFT fallback console installed."
 echo "Run: make status"
 echo "Logs: make logs"
 echo "Config: $CONFIG_PATH"
+if [[ ! -d /sys/class/net/usb0 ]]; then
+  echo "USB gadget: reboot once, then SSH to 10.55.0.1 over the USB data port"
+fi

@@ -12,7 +12,7 @@ sudo apt-get install -y \
   make git unzip ca-certificates raspi-config \
   locales \
   python3 python3-pip python3-venv python3-pil python3-numpy \
-  fonts-dejavu-core network-manager openssh-server iw iproute2 zip openssl
+  fonts-dejavu-core network-manager dnsmasq-base openssh-server iw iproute2 iputils-ping zip openssl
 
 sudo raspi-config nonint do_spi 0
 sudo systemctl enable --now NetworkManager.service ssh.service

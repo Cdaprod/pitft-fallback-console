@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 
 PROJECT := pitft-fallback-console
-VERSION := 0.1.1
+VERSION := 0.2.0
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 VENV := $(REPO_ROOT)/.venv
 PYTHON := $(VENV)/bin/python
@@ -10,7 +10,7 @@ RUN_USER ?= $(shell id -un)
 .DEFAULT_GOAL := help
 .NOTPARALLEL: install deploy update
 
-.PHONY: help preflight bootstrap venv install deploy update start stop restart status logs \
+.PHONY: help preflight bootstrap venv install deploy update usb-gadget start stop restart status logs \
 	test lint diagnose release clean uninstall
 
 help: ## Show available targets
@@ -36,6 +36,9 @@ deploy: venv test ## Reinstall units from the current checkout and restart
 update: ## Fast-forward from Git, update dependencies, deploy, and restart
 	@$(REPO_ROOT)/scripts/update.sh $(RUN_USER)
 
+usb-gadget: ## Configure USB Ethernet/SSH on the Pi Zero OTG data port
+	@sudo $(REPO_ROOT)/scripts/configure-usb-gadget.sh
+
 start: ## Start the network and display services
 	@sudo systemctl start pitft-network.service pitft-display.service
 
@@ -55,7 +58,7 @@ test: ## Run unit tests without display hardware
 	@PYTHONPATH=$(REPO_ROOT)/src python3 -m unittest discover -s $(REPO_ROOT)/tests -v
 
 lint: ## Compile every Python module to catch syntax errors
-	@PYTHONPATH=$(REPO_ROOT)/src python3 -m compileall -q $(REPO_ROOT)/src $(REPO_ROOT)/tests
+	@PYTHONPATH=$(REPO_ROOT)/src python3 -m compileall -q $(REPO_ROOT)/src $(REPO_ROOT)/tests $(REPO_ROOT)/host
 
 diagnose: ## Print hardware, NetworkManager, service, and config diagnostics
 	@$(PYTHON) -m pitft_console.diagnostics

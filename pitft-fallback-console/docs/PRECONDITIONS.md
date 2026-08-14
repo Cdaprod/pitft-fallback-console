@@ -35,6 +35,7 @@ It installs Make first and then delegates to the same `make install` workflow.
 - Generated WPA2 fallback-AP credentials
 - NetworkManager fallback profile
 - Both systemd services and boot enablement
+- USB Ethernet gadget boot configuration and NetworkManager profile
 - Migration away from the older `pitft-stats.service`
 
 All operations are idempotent. Re-running installation updates code/dependencies

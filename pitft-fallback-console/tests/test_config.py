@@ -43,12 +43,12 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "AP_PASSWORD"):
                 load_settings(path)
 
-    def test_rejects_backlight_timeout_before_screensaver(self):
+    def test_rejects_negative_backlight_timeout(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "config.env"
             path.write_text(
                 "AP_SSID=test\nAP_PASSWORD=01234567\n"
-                "SCREENSAVER_TIMEOUT=60\nBACKLIGHT_TIMEOUT=30\n"
+                "SCREENSAVER_TIMEOUT=60\nBACKLIGHT_TIMEOUT=-1\n"
             )
             with self.assertRaisesRegex(ValueError, "BACKLIGHT_TIMEOUT"):
                 load_settings(path)

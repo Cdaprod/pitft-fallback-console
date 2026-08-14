@@ -1,85 +1,29 @@
-"""Hardware-independent waveform screensaver rendering."""
-
-from __future__ import annotations
-
-from dataclasses import dataclass
+"""Low-overhead three-band waveform screensaver."""
 import math
-
+from dataclasses import dataclass
 from PIL import Image, ImageDraw
-
-
+TAU=math.tau
 @dataclass(frozen=True)
-class Wave:
-    """Geometry for one seamless, horizontally scrolling waveform."""
-
-    baseline: float
-    amplitude: float
-    wavelength: float
-    detail: float
-    phase: float
-    speed: float
-
-
-WAVES = (
-    Wave(28, 12, 120, 2.5, 0.2, 7),
-    Wave(68, 14, 96, 3, 1.7, -5),
-    Wave(107, 11, 80, 2, 3.1, 9),
-)
-
-PALETTES = {
-    "connected": ("#20D8F0", "#56E57C", "#A66BFF"),
-    "searching": ("#20D8F0", "#F4B942", "#F05BB5"),
-    "ap": ("#56E57C", "#438CFF", "#F05BB5"),
-    "offline": ("#F05B5B", "#F28C3C", "#F4B942"),
-}
-
-
-def palette_for_mode(mode: str) -> tuple[str, str, str]:
-    """Map a network-agent mode to its three waveform colors."""
-    if mode == "wifi_connected":
-        return PALETTES["connected"]
-    if mode in {"starting_ap", "ap_waiting", "ap_connected"}:
-        return PALETTES["ap"]
-    if mode in {"initializing", "searching", "retrying_wifi"}:
-        return PALETTES["searching"]
-    return PALETTES["offline"]
-
-
+class WaveSpec:
+ baseline: float; amplitude: float; cycles: float; speed: float; phase: float; harmonic: float
+WAVES=(WaveSpec(.23,13,2,.62,0,.19),WaveSpec(.50,15,2.5,-.43,1.7,.15),WaveSpec(.77,11,3,.79,3.1,.22))
+def palette_for_mode(mode):
+ if mode=="wifi_connected": return "#22D3EE","#34D399","#A78BFA"
+ if mode in {"starting_ap","ap_waiting","ap_connected"}: return "#39FF88","#2F8CFF","#FF4FD8"
+ if mode in {"offline","error"}: return "#FF5C5C","#FFB020","#FF4FD8"
+ return "#22D3EE","#FF4FD8","#FFC247"
+def wave_points(width,height,elapsed,spec):
+ """Return a moving viewport into an effectively unbounded waveform."""
+ baseline=height*spec.baseline; offset=elapsed*spec.speed+spec.phase; divisor=max(1,width-1); points=[]
+ for x in range(width):
+  phase=TAU*spec.cycles*(x/divisor)+offset
+  y=baseline+spec.amplitude*(math.sin(phase)+spec.harmonic*math.sin(phase*2.07+spec.phase*.7))
+  points.append((x,max(0,min(height-1,round(y)))))
+ return points
 class WaveScreensaver:
-    """Render three continuous waveform tracks without display hardware."""
-
-    def __init__(self, width: int = 240, height: int = 135, scale: int = 2):
-        if width < 1 or height < 1 or scale < 1:
-            raise ValueError("width, height, and scale must be positive")
-        self.width = width
-        self.height = height
-        self.scale = scale
-
-    def points(self, wave: Wave, elapsed: float) -> list[tuple[float, float]]:
-        """Return viewport points; elapsed time preserves phase between frames."""
-        offset = wave.speed * max(0.0, elapsed)
-        points = []
-        for x in range(self.width):
-            virtual_x = x + offset
-            primary = math.tau * virtual_x / wave.wavelength + wave.phase
-            secondary = primary * 2.37 - wave.phase * 0.5
-            y = wave.baseline + wave.amplitude * math.sin(primary)
-            y += wave.detail * math.sin(secondary)
-            points.append((float(x), y))
-        return points
-
-    def render(self, elapsed: float, network_mode: str) -> Image.Image:
-        """Render an antialiased RGB frame for the requested network state."""
-        size = (self.width * self.scale, self.height * self.scale)
-        image = Image.new("RGB", size, "#03050A")
-        draw = ImageDraw.Draw(image)
-        colors = palette_for_mode(network_mode)
-        for wave, color in zip(WAVES, colors):
-            points = [
-                (round(x * self.scale), round(y * self.scale))
-                for x, y in self.points(wave, elapsed)
-            ]
-            draw.line(points, fill=color, width=2 * self.scale, joint="curve")
-        if self.scale == 1:
-            return image
-        return image.resize((self.width, self.height), Image.Resampling.LANCZOS)
+ """Render three independently scrolling waveform bands."""
+ def render(self,image,elapsed,mode):
+  draw=ImageDraw.Draw(image); draw.rectangle((0,0,image.width,image.height),fill="#02050A")
+  for spec,color in zip(WAVES,palette_for_mode(mode)):
+   points=wave_points(image.width,image.height,elapsed,spec)
+   draw.line(points,fill="#0B1720",width=5,joint="curve"); draw.line(points,fill=color,width=2,joint="curve")
