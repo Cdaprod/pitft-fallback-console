@@ -1,0 +1,22 @@
+[Unit]
+Description=PiTFT fallback Wi-Fi network agent
+Documentation=file://@REPO_ROOT@/README.md
+Wants=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+Type=simple
+User=root
+Group=pitft-console
+UMask=0007
+RuntimeDirectory=pitft-console
+RuntimeDirectoryMode=0770
+RuntimeDirectoryPreserve=yes
+WorkingDirectory=@REPO_ROOT@
+ExecStart=@REPO_ROOT@/.venv/bin/python -m pitft_console.network
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

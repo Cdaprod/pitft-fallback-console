@@ -1,0 +1,21 @@
+[Unit]
+Description=Adafruit Mini PiTFT fallback console display
+Documentation=file://@REPO_ROOT@/README.md
+Wants=pitft-network.service
+After=pitft-network.service
+ConditionPathExists=/dev/spidev0.0
+
+[Service]
+Type=simple
+User=@RUN_USER@
+Group=@RUN_USER@
+SupplementaryGroups=spi gpio pitft-console
+WorkingDirectory=@REPO_ROOT@
+ExecStart=@REPO_ROOT@/.venv/bin/python -m pitft_console.display
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

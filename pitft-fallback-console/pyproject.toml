@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitft-fallback-console"
+version = "0.1.0"
+description = "Mini PiTFT system console with QR-code fallback Wi-Fi and SSH recovery"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "CDAProd" }]
+dependencies = [
+  "adafruit-circuitpython-rgb-display>=3.14,<4",
+  "qrcode>=8,<9",
+]
+
+[project.scripts]
+pitft-display = "pitft_console.display:main"
+pitft-network = "pitft_console.network:main"
+pitft-diagnose = "pitft_console.diagnostics:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
