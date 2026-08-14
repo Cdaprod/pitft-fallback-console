@@ -31,9 +31,12 @@ you a deterministic SSH path while away from home.
 pitft-fallback-console/
 ├── Makefile
 ├── README.md
+├── install.sh
 ├── pyproject.toml
 ├── config/
 │   └── pitft-console.env.example
+├── docs/
+│   └── PRECONDITIONS.md
 ├── scripts/
 │   ├── bootstrap.sh
 │   ├── install.sh
@@ -55,11 +58,28 @@ pitft-fallback-console/
 
 ## Install on the Pi
 
+No commands from the original manual Adafruit setup are required. Installation
+creates its own virtual environment and provisions Python, SPI, SSH,
+NetworkManager, groups, services, and boot enablement idempotently.
+
+### Fresh Raspberry Pi OS or Make unavailable
+
+The repository-root installer can bootstrap GNU Make before delegating to the
+same Make workflow:
+
+```bash
+git clone https://github.com/Cdaprod/pitft-fallback-console.git
+cd pitft-fallback-console
+./install.sh
+```
+
+### Make already available
+
 Do not run `make` itself with `sudo`; individual installation steps request
 privilege where required.
 
 ```bash
-unzip pitft-fallback-console-0.1.0.zip
+git clone https://github.com/Cdaprod/pitft-fallback-console.git
 cd pitft-fallback-console
 make install RUN_USER=cdaprod
 ```
@@ -67,6 +87,8 @@ make install RUN_USER=cdaprod
 The installer:
 
 1. Enables SPI and installs Raspberry Pi OS dependencies.
+   It also generates and selects `en_US.UTF-8`, preventing SSH/Perl locale
+   warnings on minimal Raspberry Pi OS images.
 2. Creates `.venv` with access to apt-installed Pillow/NumPy.
 3. Installs the project in editable mode.
 4. Generates a random 16-character fallback AP password.
@@ -80,6 +102,11 @@ If SPI was disabled before installation, reboot once:
 ```bash
 sudo reboot
 ```
+
+The unavoidable base-image contract is limited to a bootable Raspberry Pi OS,
+`sudo`/`apt-get`/systemd, temporary Internet access for the initial install,
+and an extracted or cloned project directory. See
+[`docs/PRECONDITIONS.md`](docs/PRECONDITIONS.md) for the complete boundary.
 
 ## Button controls
 
