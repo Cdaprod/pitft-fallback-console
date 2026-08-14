@@ -8,6 +8,7 @@ you a deterministic SSH path while away from home.
 ## What it does
 
 - Displays IP, CPU load, memory, disk, and temperature.
+- Starts the PiTFT before the network agent and shows an animated boot sequence.
 - Uses GPIO23/GPIO24 with active-low debounce.
 - Runs a three-color waveform screensaver after inactivity.
 - Provides direct USB Ethernet SSH at `10.55.0.1` and host-link diagnostics.

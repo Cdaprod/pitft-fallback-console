@@ -9,11 +9,11 @@ from typing import Iterable
 
 import board
 import digitalio
-import qrcode
 from PIL import Image, ImageDraw, ImageFont
 from adafruit_rgb_display import st7789
 
 from .actions import AP_MODES, ButtonAction, lower_hold_action, lower_tap_action
+from .boot import BOOT_FPS, BOOT_MIN_SECONDS, BootAnimation
 from .buttons import DebouncedButton
 from .config import Settings, load_settings
 from .metrics import hostname, system_lines, uptime_text
@@ -71,6 +71,13 @@ class ConsoleDisplay:
         self.small_font = ImageFont.truetype(FONT_PATH, 11)
         self.title_font = ImageFont.truetype(FONT_PATH, 16)
         self.screensaver = WaveScreensaver()
+        self.boot_animation = BootAnimation(self.title_font, self.small_font)
+        self.boot_started = time.monotonic()
+        self.boot_active = not self.settings.state_path.exists()
+        if self.boot_active:
+            self.boot_animation.render(self.image, 0.0)
+            self.draw = ImageDraw.Draw(self.image)
+            self.flush()
 
         self.chord_active = False
         self.chord_started = 0.0
@@ -171,6 +178,9 @@ class ConsoleDisplay:
         self.flush()
 
     def render_qr_page(self, state: dict) -> None:
+        # Lazy import keeps the first hardware frame fast.
+        import qrcode
+
         self.clear()
         payload = str(state["qr_payload"])
         qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, border=1, box_size=1)
@@ -311,6 +321,19 @@ class ConsoleDisplay:
     def run(self) -> None:
         while self.running:
             now = time.monotonic()
+            if self.boot_active:
+                elapsed = now - self.boot_started
+                if self.settings.state_path.exists() and elapsed >= BOOT_MIN_SECONDS:
+                    self.boot_active = False
+                    self.render_due = 0.0
+                else:
+                    if now >= self.render_due:
+                        self.boot_animation.render(self.image, elapsed)
+                        self.draw = ImageDraw.Draw(self.image)
+                        self.flush()
+                        self.render_due = now + 1.0 / BOOT_FPS
+                    time.sleep(0.02)
+                    continue
             state = read_json(
                 self.settings.state_path,
                 {"mode": "initializing", "progress": 5, "message": "Starting network agent"},
