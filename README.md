@@ -1,3 +1,10 @@
+<!-- cdaprod:branding:start -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Cdaprod/Cdaprod/main/assets/branding/logo.svg#gh-light-mode-only" alt="Cdaprod/" width="80%">
+  <img src="https://raw.githubusercontent.com/Cdaprod/Cdaprod/main/assets/branding/logo-dark.svg#gh-dark-mode-only" alt="Cdaprod/" width="80%">
+</p>
+<!-- cdaprod:branding:end -->
+
 Created the complete version-controlled project package:
 
 [Download pitft\-fallback\-console\-0.1.0.zip](sandbox:/workspace/scratch/0a2e3f4db424/pitft-fallback-console/dist/pitft-fallback-console-0.1.0.zip?_chatgptios_conversationID=6a7e5680-5d40-83ea-bb47-fe2e29f53b66&_chatgptios_messageID=e9962b52-907b-5c6c-ac6d-c6ca576090a7)
