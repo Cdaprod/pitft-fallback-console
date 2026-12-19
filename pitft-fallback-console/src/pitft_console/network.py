@@ -11,6 +11,7 @@ from typing import Sequence
 
 from .config import Settings, load_settings
 from .state import atomic_write_json, consume_command, wifi_qr_payload
+from .usb_host import UsbHostDiagnostics
 
 
 LOG = logging.getLogger("pitft-network")
@@ -158,6 +159,8 @@ class FallbackAgent:
         self.running = True
         self.search_deadline = time.monotonic() + settings.fallback_timeout
         self.last_state: dict = {}
+        self.usb = UsbHostDiagnostics(settings.usb_interface, settings.usb_host_address,
+                                      settings.usb_diagnostics_interval, settings.usb_host_agent_port)
 
     def publish(self, mode: str, progress: int, message: str, **extra) -> None:
         payload = {
@@ -169,6 +172,7 @@ class FallbackAgent:
             "ap_password": self.settings.ap_password,
             "ap_ip": self.settings.ap_ip,
             "qr_payload": wifi_qr_payload(self.settings.ap_ssid, self.settings.ap_password),
+            "usb_host": self.usb.collect(),
             **extra,
         }
         if payload != self.last_state:
@@ -198,6 +202,8 @@ class FallbackAgent:
             self.publish("powering_off", 100, "Safe shutdown")
             subprocess.Popen(["systemctl", "poweroff"])
             self.running = False
+        elif command == "refresh_usb":
+            self.usb.invalidate()
         else:
             LOG.warning("Ignoring unknown command: %s", command)
 

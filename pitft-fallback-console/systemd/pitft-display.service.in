@@ -2,7 +2,8 @@
 Description=Adafruit Mini PiTFT fallback console display
 Documentation=file://@REPO_ROOT@/README.md
 Wants=pitft-network.service
-After=pitft-network.service
+After=local-fs.target systemd-modules-load.service
+Before=pitft-network.service
 ConditionPathExists=/dev/spidev0.0
 
 [Service]

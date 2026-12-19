@@ -37,6 +37,15 @@ class Settings:
     state_poll_interval: float = 1.0
     display_baudrate: int = 24_000_000
     display_rotation: int = 90
+    screensaver_enabled: bool = True
+    screensaver_timeout: float = 60.0
+    screensaver_fps: float = 8.0
+    backlight_timeout: float = 300.0
+    button_hold_seconds: float = 2.0
+    usb_interface: str = "usb0"
+    usb_host_address: str = ""
+    usb_diagnostics_interval: float = 5.0
+    usb_host_agent_port: int = 8765
     runtime_dir: Path = DEFAULT_RUNTIME_DIR
 
     @property
@@ -62,6 +71,20 @@ class Settings:
             raise ValueError("DISPLAY_ROTATION must be 0, 90, 180, or 270")
         if self.fallback_timeout < 5:
             raise ValueError("FALLBACK_TIMEOUT must be at least 5 seconds")
+        if self.screensaver_timeout < 5:
+            raise ValueError("SCREENSAVER_TIMEOUT must be at least 5 seconds")
+        if not 1 <= self.screensaver_fps <= 20:
+            raise ValueError("SCREENSAVER_FPS must be between 1 and 20")
+        if self.backlight_timeout < 0:
+            raise ValueError("BACKLIGHT_TIMEOUT cannot be negative")
+        if not 0.5 <= self.button_hold_seconds <= 10:
+            raise ValueError("BUTTON_HOLD_SECONDS must be between 0.5 and 10")
+        if not self.usb_interface:
+            raise ValueError("USB_INTERFACE cannot be empty")
+        if self.usb_diagnostics_interval < 1:
+            raise ValueError("USB_DIAGNOSTICS_INTERVAL must be at least 1 second")
+        if not 0 <= self.usb_host_agent_port <= 65535:
+            raise ValueError("USB_HOST_AGENT_PORT must be between 0 and 65535")
 
 
 def load_settings(path: Path = DEFAULT_CONFIG_PATH) -> Settings:
@@ -77,6 +100,15 @@ def load_settings(path: Path = DEFAULT_CONFIG_PATH) -> Settings:
         state_poll_interval=float(values.get("STATE_POLL_INTERVAL", "1.0")),
         display_baudrate=int(values.get("DISPLAY_BAUDRATE", "24000000")),
         display_rotation=int(values.get("DISPLAY_ROTATION", "90")),
+        screensaver_enabled=_parse_bool(values.get("SCREENSAVER_ENABLED", "true")),
+        screensaver_timeout=float(values.get("SCREENSAVER_TIMEOUT", "60")),
+        screensaver_fps=float(values.get("SCREENSAVER_FPS", "8")),
+        backlight_timeout=float(values.get("BACKLIGHT_TIMEOUT", "300")),
+        button_hold_seconds=float(values.get("BUTTON_HOLD_SECONDS", "2")),
+        usb_interface=values.get("USB_INTERFACE", "usb0"),
+        usb_host_address=values.get("USB_HOST_ADDRESS", ""),
+        usb_diagnostics_interval=float(values.get("USB_DIAGNOSTICS_INTERVAL", "5")),
+        usb_host_agent_port=int(values.get("USB_HOST_AGENT_PORT", "8765")),
     )
     settings.validate()
     return settings

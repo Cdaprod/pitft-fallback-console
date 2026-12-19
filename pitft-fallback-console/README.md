@@ -8,7 +8,10 @@ you a deterministic SSH path while away from home.
 ## What it does
 
 - Displays IP, CPU load, memory, disk, and temperature.
+- Starts the PiTFT before the network agent and shows an animated boot sequence.
 - Uses GPIO23/GPIO24 with active-low debounce.
+- Runs a three-color waveform screensaver after inactivity.
+- Provides direct USB Ethernet SSH at `10.55.0.1` and host-link diagnostics.
 - Automatically tries saved NetworkManager Wi-Fi profiles at boot.
 - Starts a WPA2 fallback AP after a configurable timeout.
 - Shows an iPhone-compatible Wi-Fi QR code and connection progress.
@@ -31,9 +34,12 @@ you a deterministic SSH path while away from home.
 pitft-fallback-console/
 ├── Makefile
 ├── README.md
+├── install.sh
 ├── pyproject.toml
 ├── config/
 │   └── pitft-console.env.example
+├── docs/
+│   └── PRECONDITIONS.md
 ├── scripts/
 │   ├── bootstrap.sh
 │   ├── install.sh
@@ -55,11 +61,28 @@ pitft-fallback-console/
 
 ## Install on the Pi
 
+No commands from the original manual Adafruit setup are required. Installation
+creates its own virtual environment and provisions Python, SPI, SSH,
+NetworkManager, groups, services, and boot enablement idempotently.
+
+### Fresh Raspberry Pi OS or Make unavailable
+
+The repository-root installer can bootstrap GNU Make before delegating to the
+same Make workflow:
+
+```bash
+git clone https://github.com/Cdaprod/pitft-fallback-console.git
+cd pitft-fallback-console
+./install.sh
+```
+
+### Make already available
+
 Do not run `make` itself with `sudo`; individual installation steps request
 privilege where required.
 
 ```bash
-unzip pitft-fallback-console-0.1.0.zip
+git clone https://github.com/Cdaprod/pitft-fallback-console.git
 cd pitft-fallback-console
 make install RUN_USER=cdaprod
 ```
@@ -67,6 +90,8 @@ make install RUN_USER=cdaprod
 The installer:
 
 1. Enables SPI and installs Raspberry Pi OS dependencies.
+   It also generates and selects `en_US.UTF-8`, preventing SSH/Perl locale
+   warnings on minimal Raspberry Pi OS images.
 2. Creates `.venv` with access to apt-installed Pillow/NumPy.
 3. Installs the project in editable mode.
 4. Generates a random 16-character fallback AP password.
@@ -81,16 +106,30 @@ If SPI was disabled before installation, reboot once:
 sudo reboot
 ```
 
+The unavoidable base-image contract is limited to a bootable Raspberry Pi OS,
+`sudo`/`apt-get`/systemd, temporary Internet access for the initial install,
+and an extracted or cloned project directory. See
+[`docs/PRECONDITIONS.md`](docs/PRECONDITIONS.md) for the complete boundary.
+
 ## Button controls
 
 | Gesture | Action |
 | --- | --- |
-| Upper button | Cycle System and Network pages |
-| Lower short press | Backlight off; either button wakes it |
-| Lower hold for 2 seconds | Stop fallback AP and retry saved Wi-Fi |
+| GPIO23 / upper | Cycle System, Network, and USB Host pages |
+| GPIO24 tap while online | Show the current SSH address |
+| GPIO24 tap while disconnected | Start the fallback AP immediately |
+| GPIO24 tap while AP active | Toggle QR and readable credentials |
+| GPIO24 hold while AP active | Stop the AP and retry saved Wi-Fi |
+| GPIO24 hold otherwise | Start the waveform screensaver |
+| Either button while idle/off | Wake only |
 | Hold both for 3 seconds | Request a clean system shutdown |
 
 The Network page opens automatically when fallback AP mode starts.
+
+## USB direct management
+
+Run `make usb-gadget`, reboot, and connect the Zero W **USB** data port. SSH to
+`cdaprod@10.55.0.1`. See [`docs/USB_GADGET.md`](docs/USB_GADGET.md).
 
 ## Away-from-home recovery
 
